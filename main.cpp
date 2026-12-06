@@ -665,8 +665,7 @@ static void DrawWorldText(const Simulation& sim) {
     for (auto* m : sim.getMiners())     DrawDroneLabel(m, "ШАХТЁР");
 }
 
-static void DrawHUD(const Simulation& sim, int fps, float speed,
-                    bool paused, bool showFog) {
+static void DrawHUD(const Simulation& sim, int fps, float speed, bool paused) {
     int x0 = (int)(GRID_W * CELL);
 
     DrawRectangle(x0, 0, (int)HUD_W, LOGICAL_H, Fade({ 10, 14, 28, 255 }, 0.78f));
@@ -717,20 +716,16 @@ static void DrawHUD(const Simulation& sim, int fps, float speed,
     for (auto* m : sim.getMiners())
         row("Шахтёр",   m->getTint(), m->getEnergy(), m->getMaxEnergy(), m->getState());
 
-    int fy = LOGICAL_H - 180;
+    int fy = LOGICAL_H - 148;
     DrawLine(tx, fy, x0 + (int)HUD_W - 22, fy, Fade(GOLD, 0.45f)); fy += 14;
     DrawTextRu("Управление", tx, fy, 15, SKYBLUE); fy += 20;
     DrawTextRu("ПРОБЕЛ  пауза",         tx, fy, 13, LIGHTGRAY); fy += 16;
     DrawTextRu("+ / -    скорость",     tx, fy, 13, LIGHTGRAY); fy += 16;
-    DrawTextRu("F        туман войны",   tx, fy, 13, LIGHTGRAY); fy += 16;
     DrawTextRu("Q / ESC  выход",         tx, fy, 13, LIGHTGRAY); fy += 22;
 
     DrawTextRu(TextFormat("Скорость: %.2fx", speed), tx, fy, 14, GOLD); fy += 16;
     DrawTextRu(TextFormat("FPS: %d  %s", fps, paused ? "[ПАУЗА]" : ""),
                tx, fy, 14, paused ? RED : Fade(WHITE, 0.9f));
-    fy += 16;
-    DrawTextRu(TextFormat("Туман: %s", showFog ? "ВКЛ" : "ВЫКЛ"),
-               tx, fy, 13, showFog ? SKYBLUE : Fade(WHITE, 0.55f));
 }
 
 int main() {
@@ -796,7 +791,6 @@ int main() {
     Simulation sim;
 
     bool  paused   = false;
-    bool  showFog  = true;
     float simSpeed = 1.0f;
     double acc     = 0.0;
     const double stepDt = 0.15;
@@ -811,7 +805,6 @@ int main() {
 
         if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_Q)) break;
         if (IsKeyPressed(KEY_SPACE))  paused = !paused;
-        if (IsKeyPressed(KEY_F))      showFog = !showFog;
         if (IsKeyPressed(KEY_EQUAL) || IsKeyPressed(KEY_KP_ADD))
             simSpeed += 0.25f;
         if (IsKeyPressed(KEY_MINUS) || IsKeyPressed(KEY_KP_SUBTRACT))
@@ -846,7 +839,7 @@ int main() {
         DrawStars(timeAcc);
 
         DrawWorldGrid();
-        if (showFog) DrawFogOfWar(sim.getKnowledge());
+        DrawFogOfWar(sim.getKnowledge());
 
         DrawBase(sim.getBase(), timeAcc);
 
@@ -886,7 +879,7 @@ int main() {
 
         BeginMode2D(hudCam);
         DrawWorldText(sim);
-        DrawHUD(sim, GetFPS(), simSpeed, paused, showFog);
+        DrawHUD(sim, GetFPS(), simSpeed, paused);
         EndMode2D();
 
         EndDrawing();
